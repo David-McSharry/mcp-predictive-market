@@ -45,7 +45,7 @@ class PolymarketAdapter:
         params = {
             "active": "true",
             "closed": "false",
-            "limit": 20,
+            "limit": 10,
             "title_like": query,
         }
         response = await self._client.get(f"{self.BASE_URL}/markets", params=params)

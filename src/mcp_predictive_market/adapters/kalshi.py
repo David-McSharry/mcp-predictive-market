@@ -52,7 +52,7 @@ class KalshiAdapter:
             market = self._parse_market(m)
             if category is None or market.category == category:
                 results.append(market)
-                if len(results) >= 20:
+                if len(results) >= 10:
                     break
 
         return results

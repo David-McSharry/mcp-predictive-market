@@ -45,7 +45,7 @@ class ManifoldAdapter:
         self, query: str, category: str | None = None
     ) -> list[Market]:
         """Search for markets matching a query."""
-        params = {"term": query, "limit": 20}
+        params = {"term": query, "limit": 10}
         response = await self._client.get(
             f"{self.BASE_URL}/search-markets", params=params
         )
@@ -82,6 +82,20 @@ class ManifoldAdapter:
                     break
         return markets
 
+    @staticmethod
+    def _extract_tiptap_text(node: dict | str) -> str:
+        """Extract plain text from a Tiptap/ProseMirror JSON document."""
+        if isinstance(node, str):
+            return node
+        if not isinstance(node, dict):
+            return ""
+        parts: list[str] = []
+        if node.get("type") == "text":
+            parts.append(node.get("text", ""))
+        for child in node.get("content", []):
+            parts.append(ManifoldAdapter._extract_tiptap_text(child))
+        return " ".join(parts).strip()
+
     def _parse_market(self, data: dict) -> Market:
         """Parse Manifold API response into Market schema."""
         # Determine category from group slugs
@@ -110,12 +124,16 @@ class ManifoldAdapter:
                 Outcome(name="No", probability=1 - prob),
             ]
 
+        # Extract description — prefer textDescription, fall back to extracting from Tiptap JSON
+        raw_desc = data.get("textDescription") or data.get("description", "")
+        description = self._extract_tiptap_text(raw_desc) if isinstance(raw_desc, dict) else str(raw_desc)
+
         return Market(
             platform=self.platform,
             native_id=data["id"],
             url=data.get("url", f"https://manifold.markets/market/{data['id']}"),
             title=data["question"],
-            description=data.get("description", ""),
+            description=description,
             category=category,
             probability=data.get("probability", 0.5),
             outcomes=outcomes,

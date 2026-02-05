@@ -44,7 +44,7 @@ class PredictItAdapter:
             short_name = m.get("shortName", "").lower()
             if query_lower in name or query_lower in short_name:
                 results.append(self._parse_market(m))
-                if len(results) >= 20:
+                if len(results) >= 10:
                     break
 
         return results

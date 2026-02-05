@@ -67,71 +67,6 @@ def create_server() -> Server:
                 },
             ),
             Tool(
-                name="list_categories",
-                description="List available market categories",
-                inputSchema={"type": "object", "properties": {}},
-            ),
-            Tool(
-                name="browse_category",
-                description="Browse markets in a specific category",
-                inputSchema={
-                    "type": "object",
-                    "properties": {
-                        "category": {
-                            "type": "string",
-                            "description": "Category to browse",
-                        },
-                        "limit": {
-                            "type": "integer",
-                            "description": "Max markets to return (default 20)",
-                            "default": 20,
-                        },
-                    },
-                    "required": ["category"],
-                },
-            ),
-            Tool(
-                name="track_market",
-                description="Add a market to your tracking watchlist",
-                inputSchema={
-                    "type": "object",
-                    "properties": {
-                        "platform": {
-                            "type": "string",
-                            "description": "Platform name (manifold, polymarket, etc.)",
-                        },
-                        "market_id": {
-                            "type": "string",
-                            "description": "The market's native ID",
-                        },
-                        "alias": {
-                            "type": "string",
-                            "description": "Optional friendly name for the market",
-                        },
-                    },
-                    "required": ["platform", "market_id"],
-                },
-            ),
-            Tool(
-                name="get_tracked_markets",
-                description="Get all markets in your watchlist with current prices",
-                inputSchema={"type": "object", "properties": {}},
-            ),
-            Tool(
-                name="find_arbitrage",
-                description="Find price discrepancies across platforms",
-                inputSchema={
-                    "type": "object",
-                    "properties": {
-                        "min_spread": {
-                            "type": "number",
-                            "description": "Minimum probability difference to report (default 0.05)",
-                            "default": 0.05,
-                        },
-                    },
-                },
-            ),
-            Tool(
                 name="compare_platforms",
                 description="Side-by-side odds comparison for markets matching a query",
                 inputSchema={
@@ -156,22 +91,12 @@ def create_server() -> Server:
             result = await handlers.search_markets(**arguments)
         elif name == "get_market_odds":
             result = await handlers.get_market_odds(**arguments)
-        elif name == "list_categories":
-            result = await handlers.list_categories()
-        elif name == "browse_category":
-            result = await handlers.browse_category(**arguments)
-        elif name == "track_market":
-            result = await handlers.track_market(**arguments)
-        elif name == "get_tracked_markets":
-            result = await handlers.get_tracked_markets()
-        elif name == "find_arbitrage":
-            result = await handlers.find_arbitrage(**arguments)
         elif name == "compare_platforms":
             result = await handlers.compare_platforms(**arguments)
         else:
             raise ValueError(f"Unknown tool: {name}")
 
-        return [TextContent(type="text", text=json.dumps(result, indent=2))]
+        return [TextContent(type="text", text=json.dumps(result, separators=(",", ":")))]
 
     return server
 

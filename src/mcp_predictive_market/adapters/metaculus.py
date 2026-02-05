@@ -54,7 +54,7 @@ class MetaculusAdapter:
         """Search for markets matching a query."""
         params = {
             "search": query,
-            "limit": 20,
+            "limit": 10,
         }
         response = await self._client.get(f"{self.BASE_URL}/questions/", params=params)
         response.raise_for_status()

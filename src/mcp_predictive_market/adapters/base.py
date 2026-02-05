@@ -19,11 +19,3 @@ class PlatformAdapter(Protocol):
     async def get_market(self, native_id: str) -> Market:
         """Get a specific market by its native ID."""
         ...
-
-    async def list_categories(self) -> list[str]:
-        """List available market categories."""
-        ...
-
-    async def browse_category(self, category: str, limit: int = 20) -> list[Market]:
-        """Browse markets in a specific category."""
-        ...
